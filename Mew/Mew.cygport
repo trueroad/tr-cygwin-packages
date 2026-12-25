@@ -1,18 +1,19 @@
 NAME="Mew"
-VERSION="6.8.20210113"
+VERSION="7.1"
 RELEASE=1
 
-HOMEPAGE="http://www.mew.org/"
+HOMEPAGE="https://www.mew.org/en/"
+LICENSE="BSD-3-Clause"
 
 GIT_URI="https://github.com/kazu-yamamoto/Mew.git"
-GIT_REV="1dabdcd19ac93223ebc1a488666958e8c224449f"
+GIT_REV="b13bb60109a55438f48c4e6dff93886e12d968a7"
 inherit git
 
 PATCH_URI="mew-hyperestraier-order.patch"
 
 CATEGORY="Mail"
-SUMMARY="Messaging in the Emacs World"
-DESCRIPTION="Mew is a user interface for text messages, multimedia messages (MIME), news articles and security functionality including PGP, S/MIME, SSH, and SSL. Also, Mew can work with the recent search services. "
+SUMMARY="Mew is a mail reader for Emacs"
+DESCRIPTION="Mew is a user interface for text messages, multimedia messages (MIME), news articles and security functionality including PGP, S/MIME, SSH, and TLS. Also, Mew can work with the recent search services."
 
 src_compile() {
         cd ${S}

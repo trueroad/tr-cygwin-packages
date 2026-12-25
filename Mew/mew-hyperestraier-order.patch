@@ -1,5 +1,5 @@
---- Mew/mew-search.el.org	2016-09-07 22:12:06.000000000 +0900
-+++ Mew/mew-search.el	2016-09-20 22:13:00.965460600 +0900
+--- Mew/elisp/mew-search.el.org	2016-09-07 22:12:06.000000000 +0900
++++ Mew/elisp/mew-search.el	2016-09-20 22:13:00.965460600 +0900
 @@ -535,7 +535,7 @@
  	  (setq pattern (concat "[UVSET] " pattern)))
  	 ((string-match "^ *$" pattern)

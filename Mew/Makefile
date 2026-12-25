@@ -1,5 +1,5 @@
 NAME = Mew
-VERSION = 6.8.20210113
+VERSION = 7.1
 RELEASE = 1
 
 CYGPORT_FILE = ${PN}.cygport
