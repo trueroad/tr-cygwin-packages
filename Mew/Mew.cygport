@@ -5,9 +5,7 @@ RELEASE=1
 HOMEPAGE="https://www.mew.org/en/"
 LICENSE="BSD-3-Clause"
 
-GIT_URI="https://github.com/kazu-yamamoto/Mew.git"
-GIT_REV="b13bb60109a55438f48c4e6dff93886e12d968a7"
-inherit git
+SRC_URI="https://github.com/kazu-yamamoto/Mew/archive/refs/tags/v${VERSION}.tar.gz"
 
 PATCH_URI="mew-hyperestraier-order.patch"
 
