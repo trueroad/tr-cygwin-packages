@@ -23,17 +23,29 @@ PKG_NAMES="
         lib${PN}-doc
 "
 
-PKG_CONTENTS[0]=""
-PKG_CONTENTS[1]="
+# Replace hyphens etc. with underscores
+pn_var="${PN//[-+.]/_}"
+
+# meta package (${PN})
+declare "${pn_var}_CATEGORY=${CATEGORY} virtual"
+declare "${pn_var}_CONTENTS="
+declare "${pn_var}_REQUIRES=lib${PN}${abi}"
+
+# lib (lib${PN}${abi})
+declare "lib${pn_var}${abi}_CONTENTS=
         usr/bin/cyg${PN}-${abi}.dll
 "
-PKG_CONTENTS[2]="
+
+# devel (lib${PN}-devel)
+declare "lib${pn_var}_devel_CONTENTS=
         usr/include/
         usr/lib/lib${PN}.dll.a
         usr/lib/pkgconfig/
 "
-PKG_CONTENTS[3]="
-         usr/share/doc/
+
+# doc (lib${PN}-doc)
+declare "lib${pn_var}_doc_CONTENTS=
+	usr/share/doc/
 "
 
 src_compile() {
