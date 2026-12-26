@@ -1,0 +1,59 @@
+NAME="talloc"
+VERSION="2.6.0"
+RELEASE=1
+
+HOMEPAGE="https://talloc.samba.org"
+SRC_URI="https://www.samba.org/ftp/talloc/talloc-${PV}.tar.gz"
+LICENSE="LGPL-3.0-or-later"
+
+CATEGORY="Devel Libs"
+SUMMARY="A hierarchical memory model"
+DESCRIPTION="talloc is a hierarchical, reference counted memory pool system with destructors. It is the core memory allocator used in Samba."
+
+PATCH_URI="
+        skip_some_test.patch
+        talloc-cygwin-waf.patch
+"
+
+abi=2
+PKG_NAMES="
+        ${PN}
+        lib${PN}${abi}
+        lib${PN}-devel
+        lib${PN}-doc
+"
+
+PKG_CONTENTS[0]=""
+PKG_CONTENTS[1]="
+        usr/bin/cyg${PN}-${abi}.dll
+"
+PKG_CONTENTS[2]="
+        usr/include/
+        usr/lib/lib${PN}.dll.a
+        usr/lib/pkgconfig/
+"
+PKG_CONTENTS[3]="
+         usr/share/doc/
+"
+
+src_compile() {
+    lndirs
+    cd ${B}
+    ./configure \
+        --prefix=/usr \
+        --bindir=/usr/bin \
+        --libdir=/usr/lib \
+        --disable-rpath \
+        --disable-python
+    cygmake
+}
+
+src_test() {
+    cd ${B}
+    cygtest
+}
+
+src_install() {
+    cd ${B}
+    cyginstall
+}

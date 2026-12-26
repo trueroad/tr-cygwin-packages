@@ -1,0 +1,45 @@
+--- a/buildtools/wafsamba/samba_utils.py
++++ b/buildtools/wafsamba/samba_utils.py
+@@ -590,6 +590,9 @@
+         if ext == ".dylib":
+             # special case - version goes before the prefix
+             libname = "%s.%s%s" % (root, version, ext)
++        elif ext == ".dll":
++            # Cygwin DLL naming: cyg<name>-<major>.dll
++            libname = "%s-%s%s" % (root, version.split('.')[0], ext)
+         else:
+             libname = "%s%s.%s" % (root, ext, version)
+     return libname
+--- a/buildtools/wafsamba/samba_install.py
++++ b/buildtools/wafsamba/samba_install.py
+@@ -115,12 +115,24 @@
+                 inst_name    = bld.make_libname(t.target)
+         elif self.vnum:
+             vnum_base    = self.vnum.split('.')[0]
+-            install_name = bld.make_libname(target_name, version=self.vnum)
+-            install_link = bld.make_libname(target_name, version=vnum_base)
+-            inst_name    = bld.make_libname(t.target)
+-            if not self.private_library or not t.env.SONAME_ST:
+-                # only generate the dev link for non-bundled libs
+-                dev_link     = bld.make_libname(target_name)
++            if bld.env.DEST_OS == 'cygwin':
++                install_path = bld.EXPAND_VARIABLES('${BINDIR}')
++                install_name = bld.make_libname(target_name, version=vnum_base)
++                install_link = None
++                inst_name    = bld.make_libname(t.target, version=vnum_base)
++                dev_link     = None
++                if not self.private_library:
++                    implib_inst = '%s.dll.a' % t.target
++                    implib_name = 'lib%s.dll.a' % target_name
++                    bld.install_as(os.path.join(bld.EXPAND_VARIABLES('${LIBDIR}'), implib_name),
++                                   self.path.find_or_declare(implib_inst))
++            else:
++                install_name = bld.make_libname(target_name, version=self.vnum)
++                install_link = bld.make_libname(target_name, version=vnum_base)
++                inst_name    = bld.make_libname(t.target)
++                if not self.private_library or not t.env.SONAME_ST:
++                    # only generate the dev link for non-bundled libs
++                    dev_link     = bld.make_libname(target_name)
+         elif getattr(self, 'soname', ''):
+             install_name = bld.make_libname(target_name)
+             install_link = self.soname
