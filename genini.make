@@ -33,8 +33,9 @@ ifneq ("$(wildcard $(WWW_DIST_ROOT)/$(INIDIR))","")
 	rm -f $(WWW_DIST_ROOT)/$(INIDIR)/setup.ini
 	mksetupini --arch $(INIDIR) \
 		--disable-check missing-depended-package \
+		--disable-check missing-build-depended-package \
+		--disable-check missing-required-package \
 		--inifile $(WWW_DIST_ROOT)/$(INIDIR)/setup.ini \
-		--okmissing required-package \
 		--releasearea $(WWW_DIST_ROOT)
 	bzip2 -zck $(WWW_DIST_ROOT)/$(INIDIR)/setup.ini > \
 		$(WWW_DIST_ROOT)/$(INIDIR)/setup.bz2
