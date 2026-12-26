@@ -1,5 +1,5 @@
 NAME = gmime3.0
-VERSION = 3.0.5
+VERSION = 3.2.7
 RELEASE = 1
 
 CYGPORT_FILE = ${PN}.cygport

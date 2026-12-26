@@ -1,0 +1,106 @@
+--- a/tests/testsuite.c
++++ b/tests/testsuite.c
+@@ -42,6 +42,8 @@
+ static int total_tests = 0;
+ int verbose = 0;
+ 
++static char *gnupghome_dir = NULL;
++
+ enum {
+ 	TEST,
+ 	CHECK
+@@ -418,13 +420,24 @@
+ 	FILE *fp;
+ 	
+ 	/* reset .gnupg config directory */
+-	if (system ("/bin/rm -rf ./tmp") != 0)
+-		return EXIT_FAILURE;
+-	
+-	if (g_mkdir ("./tmp", 0755) != 0)
++	if (gnupghome_dir) {
++		g_setenv ("GNUPGHOME", gnupghome_dir, 1);
++		system ("gpgconf --kill all > /dev/null 2>&1");
++		g_usleep (200000);
++		char *rm_cmd = g_strdup_printf ("/bin/rm -rf \"%s\"", gnupghome_dir);
++		system (rm_cmd);
++		g_free (rm_cmd);
++		g_free (gnupghome_dir);
++		gnupghome_dir = NULL;
++	}
++
++	gnupghome_dir = g_dir_make_tmp ("gmime-test-XXXXXX", NULL);
++	printf("*** gnupghome_dir: %s ***\n", gnupghome_dir);
++	if (!gnupghome_dir)
+ 		return EXIT_FAILURE;
+-	
+-	g_setenv ("GNUPGHOME", "./tmp/.gnupg", 1);
++
++	g_setenv ("GNUPGHOME", gnupghome_dir, 1);
++	fclose (fopen (g_build_filename (gnupghome_dir, "pubring.kbx", NULL), "w"));
+ 	
+ 	/* disable environment variables that gpg-agent uses for pinentry */
+ 	g_unsetenv ("DBUS_SESSION_BUS_ADDRESS");
+@@ -440,7 +453,10 @@
+ 	g_free (command);
+ 	
+ 	if (get_gpg_version (gpg) >= ((2 << 24) | (1 << 16))) {
+-		if (!(fp = fopen ("./tmp/.gnupg/gpg.conf", "a")))
++		char *gpg_conf = g_build_filename (gnupghome_dir, "gpg.conf", NULL);
++		fp = fopen (gpg_conf, "a");
++		g_free (gpg_conf);
++		if (!fp)
+ 			return EXIT_FAILURE;
+ 		
+ 		if (fprintf (fp, "pinentry-mode loopback\n") == -1) {
+@@ -452,17 +468,22 @@
+ 			return EXIT_FAILURE;
+ 	}
+ 	
+-	if (!(fp = fopen ("./tmp/.gnupg/gpgsm.conf", "a")))
+-		return EXIT_FAILURE;
+-	
+-	if (fprintf (fp, "disable-crl-checks\n") == -1) {
+-		fclose (fp);
+-		return EXIT_FAILURE;
++	{
++		char *gpgsm_conf = g_build_filename (gnupghome_dir, "gpgsm.conf", NULL);
++		fp = fopen (gpgsm_conf, "a");
++		g_free (gpgsm_conf);
++		if (!fp)
++			return EXIT_FAILURE;
++
++		if (fprintf (fp, "disable-crl-checks\n") == -1) {
++			fclose (fp);
++			return EXIT_FAILURE;
++		}
++
++		if (fclose (fp))
++			return EXIT_FAILURE;
+ 	}
+ 	
+-	if (fclose (fp))
+-		return EXIT_FAILURE;
+-	
+ #if DEBUG_GNUPG
+ 	if (TRUE) {
+ 		const char *files[] = { "./tmp/.gnupg/gpg.conf", "./tmp/.gnupg/gpgsm.conf", "./tmp/.gnupg/gpg-agent.conf", "./tmp/.gnupg/dirmngr.conf", NULL };
+@@ -496,8 +517,17 @@
+ int
+ testsuite_destroy_gpghome (void)
+ {
+-	if (system ("/bin/rm -rf ./tmp") != 0)
+-		return EXIT_FAILURE;
++	if (gnupghome_dir) {
++		system ("gpgconf --kill all > /dev/null 2>&1");
++		g_usleep (200000);
++		char *rm_cmd = g_strdup_printf ("/bin/rm -rf \"%s\"", gnupghome_dir);
++		int ret = system (rm_cmd);
++		g_free (rm_cmd);
++		g_free (gnupghome_dir);
++		gnupghome_dir = NULL;
++		if (ret != 0)
++			return EXIT_FAILURE;
++	}
+ 	return EXIT_SUCCESS;
+ }
+ 

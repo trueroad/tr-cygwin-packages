@@ -1,0 +1,21 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -504,13 +504,13 @@
+ 	      [enable PGP and S/MIME support [[default=yes]]]),,
+ 	      [enable_crypto="yes"])
+ 
+-m4_ifdef([AM_PATH_GPGME_PTHREAD], [
+ AS_IF([test "x$enable_crypto" = "xyes"], [
+-   AM_PATH_GPGME_PTHREAD(1.6.0, enable_crypto="yes (via GpgME)", enable_crypto="no")
+-   if test "x$enable_crypto" != "xno"; then
++   PKG_CHECK_MODULES([GPGME_PTHREAD], [gpgme >= 1.6.0], [
++      enable_crypto="yes (via GpgME)"
+       AC_DEFINE(ENABLE_CRYPTO, 1, [Define if GMime should enable GpgME PGP and S/MIME support.])
+-   fi
+-])
++   ], [
++      enable_crypto="no"
++   ])
+ ])
+ AM_CONDITIONAL(ENABLE_CRYPTO, test "x$enable_crypto" != "xno")
+ 
