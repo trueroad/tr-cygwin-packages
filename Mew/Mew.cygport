@@ -35,20 +35,27 @@ PKG_NAMES="
 	${PN}-el
 "
 
-PKG_CONTENTS[0]=""
+# Replace hyphens etc. with underscores
+pn_var="${PN//[-+.]/_}"
 
-PKG_CONTENTS[1]="
+# meta package (${PN})
+declare "${pn_var}_CATEGORY=${CATEGORY} virtual"
+declare "${pn_var}_CONTENTS="
+declare "${pn_var}_REQUIRES=${PN}-bin ${PN}-el"
+
+# doc (${PN}-doc)
+declare "${pn_var}_doc_CONTENTS=
 	usr/share/info/
 	usr/share/doc/
 "
 
-PKG_CONTENTS[2]="
+# bin (${PN}-bin)
+declare "${pn_var}_bin_CONTENTS=
 	usr/bin/
 	usr/share/man/
 "
 
-PKG_CONTENTS[3]="
+# el (${PN}-el)
+declare "${pn_var}_el_CONTENTS=
 	usr/share/emacs/
 "
-
-Mew_REQUIRES="Mew-bin Mew-el"
