@@ -1,0 +1,11 @@
+--- a/bindings/Makefile.local
++++ b/bindings/Makefile.local
+@@ -20,7 +20,7 @@
+ $(dir)/python-cffi.stamp: lib/$(LINKER_NAME)
+ ifeq ($(HAVE_PYTHON3_CFFI),1)
+ 	cd $(dir)/python-cffi && \
+-		${PYTHON} setup.py build --build-lib build/stage && \
++		PYTHONPATH=. ${PYTHON} setup.py build --build-lib build/stage && \
+ 		mkdir -p build/stage/tests && cp tests/*.py build/stage/tests && \
+ 		touch ../python-cffi.stamp
+ endif

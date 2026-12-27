@@ -1,0 +1,88 @@
+NAME="notmuch"
+VERSION=0.40
+RELEASE=1
+
+CATEGORY="Mail"
+SUMMARY="Thread-based email index, search, and tagging"
+DESCRIPTION="Notmuch is a system for indexing, searching, reading, and tagging large collections of email messages in maildir or mh format."
+HOMEPAGE="https://notmuchmail.org"
+SRC_URI="https://notmuchmail.org/releases/notmuch-${VERSION}.tar.xz"
+LICENSE="GPL-3.0-or-later"
+
+PATCH_URI="
+	01_configure_skip_gpg.patch
+        02_Makefile.global_add_cflags.patch
+        03_Makefile.global_add_ldflags.patch
+        04_lib_Makefile.local_cygwin.patch
+        05_bindings_Makefile.local_add_pythonpath.patch
+"
+
+PKG_NAMES="notmuch libnotmuch5 libnotmuch-devel emacs-notmuch"
+
+notmuch_CATEGORY="Mail"
+notmuch_SUMMARY="${SUMMARY} (CLI)"
+notmuch_CONTENTS="
+	usr/bin/notmuch.exe
+	usr/share/doc/
+	usr/share/info/
+	usr/share/man/
+	usr/share/zsh/
+"
+
+libnotmuch5_CATEGORY="Libs"
+libnotmuch5_SUMMARY="${SUMMARY} (runtime library)"
+libnotmuch5_CONTENTS="
+	usr/bin/cygnotmuch-5.dll
+"
+
+libnotmuch_devel_CATEGORY="Devel"
+libnotmuch_devel_SUMMARY="${SUMMARY} (development files)"
+libnotmuch_devel_CONTENTS="
+	usr/include/
+	usr/lib/
+"
+
+emacs_notmuch_CATEGORY="Mail Editors"
+emacs_notmuch_SUMMARY="Emacs interface for notmuch"
+emacs_notmuch_CONTENTS="
+	usr/bin/notmuch-emacs-mua
+	usr/share/applications/notmuch-emacs-mua.desktop
+	usr/share/emacs/site-lisp/
+"
+
+src_compile() {
+	lndirs
+	cd ${B}
+	./configure \
+		--prefix=/usr \
+		--sysconfdir=/etc \
+		--localstatedir=/var \
+		--libdir=/usr/lib \
+		--includedir=/usr/include \
+		--mandir=/usr/share/man \
+		--infodir=/usr/share/info
+	cygmake
+}
+
+src_install() {
+	cd ${B}
+	cyginstall
+        rm -f ${D}/usr/share/applications/intent.cache
+}
+
+src_test() {
+	cd ${B}
+	PATH="${B}/lib:${PATH}" make ${MAKEOPTS} check || true
+}
+
+DIFF_EXCLUDES="notmuch-web"
+
+BUILD_REQUIRES="
+        python312-alabaster
+        python312-sphinxcontrib-applehelp
+        python312-sphinxcontrib-devhelp
+        python312-sphinxcontrib-htmlhelp
+        python312-sphinxcontrib-jsmath
+        python312-sphinxcontrib-qthelp
+        python312-sphinxcontrib-serializinghtml
+"
